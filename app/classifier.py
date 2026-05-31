@@ -130,7 +130,10 @@ async def openai_classify(
     try:
         from openai import AsyncOpenAI
 
-        client = AsyncOpenAI(api_key=settings.OPENAI_API_KEY)
+        client_kwargs = {"api_key": settings.OPENAI_API_KEY}
+        if settings.OPENAI_BASE_URL:
+            client_kwargs["base_url"] = settings.OPENAI_BASE_URL
+        client = AsyncOpenAI(**client_kwargs)
 
         prompt = f"""Определи категорию этой новости о космосе.
 Ответь ТОЛЬКО одним словом: russia, science или private.
@@ -199,7 +202,10 @@ async def summarize_article(title: str, body: str) -> Optional[str]:
     try:
         from openai import AsyncOpenAI
 
-        client = AsyncOpenAI(api_key=settings.OPENAI_API_KEY)
+        client_kwargs = {"api_key": settings.OPENAI_API_KEY}
+        if settings.OPENAI_BASE_URL:
+            client_kwargs["base_url"] = settings.OPENAI_BASE_URL
+        client = AsyncOpenAI(**client_kwargs)
 
         prompt = f"""Перепиши эту новость о космосе как короткую информационную сводку.
 2-3 абзаца, информативно, без воды. Не выдумывай факты.

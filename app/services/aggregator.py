@@ -5,7 +5,8 @@
   1. Берёт все активные источники из БД
   2. Парсит каждый (RSS или HTML)
   3. Классифицирует каждую новость
-  4. Сохраняет в БД (с дедупликацией)
+  4. Переводит на русский язык (через OpenAI, если настроен)
+  5. Сохраняет в БД (с дедупликацией)
 """
 import asyncio
 import logging
@@ -82,11 +83,23 @@ async def aggregate_all(db: Session) -> dict:
                     logger.error(f"[Aggregator] Ошибка классификации: {e}")
                     category = source.default_category or "science"
 
+                # ── 3. Перевод на русский язык (через OpenAI) ─────────
+                title = raw["title"]
+                summary = raw.get("summary", "")
+
+                if settings.OPENAI_API_KEY:
+                    try:
+                        translated = await _translate_to_russian(title, summary)
+                        if translated:
+                            title, summary = translated
+                    except Exception as e:
+                        logger.error(f"[Aggregator] Ошибка перевода: {e}")
+
                 # Сохранение
                 article_data = {
-                    "title": raw["title"],
+                    "title": title,
                     "url": raw["url"],
-                    "summary": raw.get("summary", ""),
+                    "summary": summary,
                     "image_url": raw.get("image_url"),
                     "category": category,
                     "source_id": source.id,
@@ -125,6 +138,60 @@ async def aggregate_all(db: Session) -> dict:
     )
 
     return stats
+
+
+async def _translate_to_russian(title: str, summary: str) -> tuple[str, str] | None:
+    """
+    Переводит заголовок и описание новости на русский язык через OpenAI.
+    Возвращает (переведённый_заголовок, переведённое_описание) или None.
+    """
+    if not settings.OPENAI_API_KEY:
+        return None
+
+    try:
+        from openai import AsyncOpenAI
+
+        client_kwargs = {"api_key": settings.OPENAI_API_KEY}
+        if settings.OPENAI_BASE_URL:
+            client_kwargs["base_url"] = settings.OPENAI_BASE_URL
+        client = AsyncOpenAI(**client_kwargs)
+
+        prompt = f"""Переведи следующую новость о космосе на русский язык.
+Сохрани смысл и факты, убери «воду». Верни ответ строго в формате:
+ЗАГОЛОВОК: <переведённый заголовок>
+ОПИСАНИЕ: <переведённое описание>
+
+Заголовок: {title}
+Описание: {summary[:1500]}
+
+ЗАГОЛОВОК:"""
+
+        response = await client.chat.completions.create(
+            model=settings.OPENAI_MODEL,
+            messages=[{"role": "user", "content": prompt}],
+            max_tokens=500,
+            temperature=0.2,
+        )
+
+        text = response.choices[0].message.content.strip()
+
+        # Парсим ответ
+        lines = text.split("\n")
+        translated_title = title
+        translated_summary = summary
+
+        for line in lines:
+            line = line.strip()
+            if line.startswith("ЗАГОЛОВОК:"):
+                translated_title = line.replace("ЗАГОЛОВОК:", "", 1).strip()
+            elif line.startswith("ОПИСАНИЕ:"):
+                translated_summary = line.replace("ОПИСАНИЕ:", "", 1).strip()
+
+        return translated_title, translated_summary
+
+    except Exception as e:
+        logger.error(f"[Translate] Ошибка перевода: {e}")
+        return None
 
 
 def run_aggregation(db: Session) -> dict:

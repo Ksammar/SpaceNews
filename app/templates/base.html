@@ -65,6 +65,25 @@
         .glow {
             box-shadow: 0 0 15px rgba(59, 130, 246, 0.1);
         }
+        /* Кастомные скроллбары для колонок */
+        .scrollbar-thin::-webkit-scrollbar {
+            width: 4px;
+        }
+        .scrollbar-thin::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .scrollbar-thin::-webkit-scrollbar-thumb {
+            background: #374151;
+            border-radius: 2px;
+        }
+        .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+            background: #4b5563;
+        }
+        /* Firefox */
+        .scrollbar-thin {
+            scrollbar-width: thin;
+            scrollbar-color: #374151 transparent;
+        }
         .stars {
             background-image:
                 radial-gradient(2px 2px at 20px 30px, #ffffff20, transparent),

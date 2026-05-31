@@ -16,8 +16,9 @@ class Settings(BaseSettings):
     # ── Планировщик ──────────────────────────────────────────────
     PARSE_INTERVAL_MINUTES: int = 120  # интервал запуска парсера (в минутах)
 
-    # ── OpenAI (опционально) ─────────────────────────────────────
+    # ── OpenAI / OpenRouter (опционально) ───────────────────────
     OPENAI_API_KEY: str = ""
+    OPENAI_BASE_URL: str = ""          # "" = стандартный api.openai.com
     OPENAI_MODEL: str = "gpt-4o-mini"
 
     # ── Базовая директория проекта ──────────────────────────────

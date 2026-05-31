@@ -1,0 +1,41 @@
+version: "3.9"
+
+services:
+  spacenews:
+    build: .
+    container_name: spacenews
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql+psycopg2://spacenews:spacenews@db:5432/spacenews
+      - PARSE_INTERVAL_MINUTES=120
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - OPENAI_MODEL=gpt-4o-mini
+    volumes:
+      - spacenews_data:/data
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    container_name: spacenews-db
+    environment:
+      POSTGRES_USER: spacenews
+      POSTGRES_PASSWORD: spacenews
+      POSTGRES_DB: spacenews
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U spacenews"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  spacenews_data:
+  postgres_data:

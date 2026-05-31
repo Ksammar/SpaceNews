@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SpaceNews — Космические новости{% endblock %}</title>
+
+    <!-- TailwindCSS через CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        space: {
+                            900: '#0a0e1a',
+                            800: '#111827',
+                            700: '#1a2235',
+                            600: '#243049',
+                        },
+                        accent: {
+                            blue: '#3b82f6',
+                            purple: '#8b5cf6',
+                            cyan: '#06b6d4',
+                        },
+                        cat: {
+                            russia: '#ef4444',
+                            science: '#3b82f6',
+                            private: '#22c55e',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            background-color: #0a0e1a;
+            color: #e5e7eb;
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #0a0e1a 0%, #111827 50%, #1a1040 100%);
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.15);
+        }
+        .category-russia { border-left-color: #ef4444; }
+        .category-science { border-left-color: #3b82f6; }
+        .category-private { border-left-color: #22c55e; }
+        .badge-russia { background-color: #ef4444; }
+        .badge-science { background-color: #3b82f6; }
+        .badge-private { background-color: #22c55e; }
+        .glow {
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.1);
+        }
+        .stars {
+            background-image:
+                radial-gradient(2px 2px at 20px 30px, #ffffff20, transparent),
+                radial-gradient(2px 2px at 40px 70px, #ffffff15, transparent),
+                radial-gradient(1px 1px at 90px 40px, #ffffff10, transparent),
+                radial-gradient(1px 1px at 130px 80px, #ffffff10, transparent);
+            background-repeat: repeat;
+            background-size: 200px 100px;
+        }
+    </style>
+
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-screen gradient-bg stars">
+
+    <!-- ═══════ Хедер ═══════ -->
+    <header class="sticky top-0 z-50 bg-space-900/90 backdrop-blur-md border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+
+                <!-- Логотип -->
+                <a href="/" class="flex items-center space-x-3 group">
+                    <span class="text-2xl">🛰️</span>
+                    <span class="text-xl font-bold bg-gradient-to-r from-accent-blue to-accent-purple bg-clip-text text-transparent group-hover:from-accent-cyan group-hover:to-accent-blue transition-all">
+                        SpaceNews
+                    </span>
+                </a>
+
+                <!-- Навигация по категориям -->
+                <nav class="hidden md:flex items-center space-x-1">
+                    <a href="/category/russia"
+                       class="px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-cat-russia/10 hover:text-cat-russia
+                              {% if active_category == 'russia' %}bg-cat-russia/20 text-cat-russia{% else %}text-gray-400{% endif %}">
+                        🚀 Россия
+                    </a>
+                    <a href="/category/science"
+                       class="px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-cat-science/10 hover:text-cat-science
+                              {% if active_category == 'science' %}bg-cat-science/20 text-cat-science{% else %}text-gray-400{% endif %}">
+                        🔬 Наука
+                    </a>
+                    <a href="/category/private"
+                       class="px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-cat-private/10 hover:text-cat-private
+                              {% if active_category == 'private' %}bg-cat-private/20 text-cat-private{% else %}text-gray-400{% endif %}">
+                        🏢 Частный космос
+                    </a>
+                </nav>
+
+                <!-- Статистика -->
+                <div class="flex items-center space-x-4 text-xs text-gray-500">
+                    <span>📰 {{ stats.total }} новостей</span>
+                    <a href="/docs" target="_blank" class="hover:text-accent-blue transition-colors">
+                        📖 API Docs
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ═══════ Мобильное меню ═══════ -->
+    <div class="md:hidden border-b border-white/5 bg-space-800/50">
+        <div class="flex justify-center space-x-2 p-2">
+            <a href="/category/russia" class="px-3 py-1.5 rounded text-xs font-medium text-gray-400 hover:bg-cat-russia/10 hover:text-cat-russia">🚀 Россия</a>
+            <a href="/category/science" class="px-3 py-1.5 rounded text-xs font-medium text-gray-400 hover:bg-cat-science/10 hover:text-cat-science">🔬 Наука</a>
+            <a href="/category/private" class="px-3 py-1.5 rounded text-xs font-medium text-gray-400 hover:bg-cat-private/10 hover:text-cat-private">🏢 Частный</a>
+        </div>
+    </div>
+
+    <!-- ═══════ Основной контент ═══════ -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- ═══════ Футер ═══════ -->
+    <footer class="border-t border-white/5 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-sm text-gray-600">
+            SpaceNews — Агрегатор космических новостей &copy; 2026
+            <span class="mx-2">|</span>
+            <a href="/docs" target="_blank" class="hover:text-accent-blue">API</a>
+        </div>
+    </footer>
+
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

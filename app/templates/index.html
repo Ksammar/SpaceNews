@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}SpaceNews — Космические новости{% endblock %}
+
+{% block content %}
+
+<!-- Заглавный блок -->
+<div class="text-center mb-10">
+    <h1 class="text-3xl sm:text-4xl font-bold mb-3">
+        <span class="bg-gradient-to-r from-blue-500 via-purple-500 to-cyan-500 bg-clip-text text-transparent">
+            🛰️ SpaceNews
+        </span>
+    </h1>
+    <p class="text-gray-400 text-sm sm:text-base">
+        Агрегатор космических новостей — Россия • Наука • Частная космонавтика
+    </p>
+    <div class="flex justify-center gap-6 mt-4 text-xs text-gray-500">
+        <span><span class="inline-block w-2 h-2 rounded-full bg-red-500 mr-1"></span>Россия: {{ stats.by_category.get('russia', 0) }}</span>
+        <span><span class="inline-block w-2 h-2 rounded-full bg-blue-500 mr-1"></span>Наука: {{ stats.by_category.get('science', 0) }}</span>
+        <span><span class="inline-block w-2 h-2 rounded-full bg-green-500 mr-1"></span>Частный: {{ stats.by_category.get('private', 0) }}</span>
+    </div>
+</div>
+
+<!-- 3 колонки -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+    <!-- Россия -->
+    <div>
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-semibold text-red-400">🚀 Новости России</h2>
+            <a href="/category/russia" class="text-xs text-gray-500 hover:text-red-400 transition-colors">Все →</a>
+        </div>
+        {% if russia_news %}
+            <div class="space-y-3">
+                {% for article in russia_news %}
+                    {% include "partials/_article_card.html" %}
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="bg-gray-900 rounded-xl p-6 text-center text-gray-600 text-sm border border-white/5">
+                Пока нет новостей. Нажмите «Собрать новости» для запуска парсера.
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Наука -->
+    <div>
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-semibold text-blue-400">🔬 Новости науки</h2>
+            <a href="/category/science" class="text-xs text-gray-500 hover:text-blue-400 transition-colors">Все →</a>
+        </div>
+        {% if science_news %}
+            <div class="space-y-3">
+                {% for article in science_news %}
+                    {% include "partials/_article_card.html" %}
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="bg-gray-900 rounded-xl p-6 text-center text-gray-600 text-sm border border-white/5">
+                Пока нет новостей. Нажмите «Собрать новости» для запуска парсера.
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Частный космос -->
+    <div>
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-semibold text-green-400">🏢 Частная космонавтика</h2>
+            <a href="/category/private" class="text-xs text-gray-500 hover:text-green-400 transition-colors">Все →</a>
+        </div>
+        {% if private_news %}
+            <div class="space-y-3">
+                {% for article in private_news %}
+                    {% include "partials/_article_card.html" %}
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="bg-gray-900 rounded-xl p-6 text-center text-gray-600 text-sm border border-white/5">
+                Пока нет новостей. Нажмите «Собрать новости» для запуска парсера.
+            </div>
+        {% endif %}
+    </div>
+
+</div>
+
+<!-- Кнопка запуска парсера -->
+<div class="mt-10 text-center">
+    <button id="parseBtn" onclick="runParser()"
+        class="inline-flex items-center gap-2 px-6 py-3 bg-purple-900/30 hover:bg-purple-900/50 text-purple-400 rounded-xl text-sm font-medium border border-purple-500/30 transition-all hover:scale-105 active:scale-95">
+        <span id="parseIcon">🔄</span>
+        <span id="parseText">Собрать новости</span>
+    </button>
+    <p id="parseResult" class="text-xs text-gray-500 mt-2"></p>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+async function runParser() {
+    const btn = document.getElementById('parseBtn');
+    const icon = document.getElementById('parseIcon');
+    const text = document.getElementById('parseText');
+    const result = document.getElementById('parseResult');
+    btn.disabled = true;
+    icon.textContent = '⏳';
+    text.textContent = 'Сбор новостей...';
+    result.textContent = '';
+    try {
+        const response = await fetch('/api/news/parse', { method: 'POST' });
+        const data = await response.json();
+        result.textContent = '✅ ' + (data.message || 'Задача запущена. Обновите страницу через минуту.');
+        result.className = 'text-xs text-green-400 mt-2';
+    } catch (err) {
+        result.textContent = '❌ Ошибка: ' + err.message;
+        result.className = 'text-xs text-red-400 mt-2';
+    } finally {
+        btn.disabled = false;
+        icon.textContent = '🔄';
+        text.textContent = 'Собрать новости';
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}{{ category_label }} — SpaceNews{% endblock %}
+
+{% block content %}
+
+<!-- Заголовок категории -->
+<div class="mb-8">
+    <div class="flex items-center gap-3 mb-2">
+        <a href="/" class="text-gray-500 hover:text-white transition-colors text-sm">← Главная</a>
+    </div>
+    <h1 class="text-2xl sm:text-3xl font-bold
+        {% if category_name == 'russia' %}text-red-400
+        {% elif category_name == 'science' %}text-blue-400
+        {% elif category_name == 'private' %}text-green-400{% endif %}">
+        {{ category_label }}
+    </h1>
+    <p class="text-gray-500 text-sm mt-1">Найдено: {{ total }} новостей</p>
+</div>
+
+<!-- Список новостей -->
+{% if articles %}
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {% for article in articles %}
+            {% include "partials/_article_card.html" %}
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="bg-gray-900 rounded-xl p-12 text-center text-gray-600 border border-white/5">
+        <p class="text-4xl mb-4">🛰️</p>
+        <p class="text-lg">Новостей пока нет</p>
+        <p class="text-sm mt-2">Нажмите «Собрать новости» на главной для запуска парсера.</p>
+        <a href="/" class="inline-block mt-4 text-blue-400 hover:text-blue-300 text-sm">← Вернуться на главную</a>
+    </div>
+{% endif %}
+
+{% endblock %}
